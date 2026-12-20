@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+
+{% block title %}Órdenes de Servicio{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fa-solid fa-clipboard-list text-primary me-2"></i>Órdenes de Servicio</h2>
+</div>
+
+{% if ordenes %}
+    <div class="card shadow-sm border-0">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table id="tablaOrdenes" class="table table-striped table-hover align-middle w-100">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>N° Orden</th>
+                            <th>Servicio</th>
+                            <th>Fecha Ingreso</th>
+                            <th>Entrega Est.</th>
+                            <th>Mano de Obra</th>
+                            <th>Total Presupuesto</th>
+                            <th>Prioridad</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for o in ordenes %}
+                        <tr>
+                            <td class="fw-bold text-primary">{{ o.numero_orden }}</td>
+                            <td>{{ o.tipo_servicio }}</td>
+                            <td>{{ o.fecha_ingreso|date:"d/m/Y" }}</td>
+                            <td>{{ o.fecha_estimada_entrega|date:"d/m/Y" }}</td>
+                            <td>${{ o.costo_mano_obra }}</td>
+                            <td class="fw-bold">${{ o.total_estimado }}</td>
+                            <td>
+                                {% if o.prioridad == 'Urgente' %}
+                                    <span class="badge bg-danger">Urgente</span>
+                                {% elif o.prioridad == 'Normal' %}
+                                    <span class="badge bg-info text-dark">Normal</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Baja</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if o.estado == 'Finalizado' or o.estado == 'Entregado' %}
+                                    <span class="badge bg-success">{{ o.estado }}</span>
+                                {% elif o.estado == 'En proceso' %}
+                                    <span class="badge bg-warning text-dark">{{ o.estado }}</span>
+                                {% else %}
+                                    <span class="badge bg-primary">{{ o.estado }}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+{% else %}
+    <div class="alert alert-warning d-flex align-items-center shadow-sm" role="alert">
+        <i class="fa-solid fa-triangle-exclamation fa-2x me-3"></i>
+        <div>
+            No hay registros disponibles en este momento.
+        </div>
+    </div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+    $(document).ready(function() {
+        if ($('#tablaOrdenes').length) {
+            $('#tablaOrdenes').DataTable({
+                "language": {
+                    "url": "//cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json"
+                },
+                "pageLength": 5,
+                "responsive": true
+            });
+        }
+    });
+</script>
+{% endblock %}
